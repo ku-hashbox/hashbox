@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import type { Env } from '../env'; // ← Env가 정의된 파일 경로로 맞추기
+import { fail } from './errors';
 
 type LimiterName = 'CREATE_LIMITER' | 'OPEN_LIMITER';
 
@@ -14,10 +15,7 @@ export function rateLimit(
 
     if (!success) {
       c.header('Retry-After', '60');
-      return c.json(
-        { error: 'rate_limited', message: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.' },
-        429,
-      );
+      return fail(c, 429, 'RATE_LIMITED', '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.');
     }
 
     await next(); // 통과 → 원래 핸들러로
