@@ -58,26 +58,30 @@ function stateFromOpenError(e: unknown, meta: Meta): ReceiveState {
 
 /**
  * 받기 흐름 (개발 기획서 5-7)
- * 마운트: parseLinkKey → getShare → 상태 결정
+ * 마운트: getShare(열쇠 없이도 조회, 차감 없음) → 열쇠 유효 여부와 상태를 합쳐 결정 (Q22)
  * 열기: (비밀번호면 computeAuthToken) → openShare → decryptPayload
  */
 export function useReceive(id: string, linkKey: string | null) {
-  const [state, setState] = useState<ReceiveState>(
-    linkKey ? { type: 'loading' } : { type: 'link-error' },
-  );
+  // 열쇠가 없어도 상태 조회는 한다 (Q22). 그래서 처음에는 항상 로딩
+  const [state, setState] = useState<ReceiveState>({ type: 'loading' });
   // 열기 요청에 필요한 메타. state는 비동기라 open()에서 바로 읽기 위해 ref에 둔다
   const metaRef = useRef<Meta | null>(null);
+  // 열쇠가 온전한지 (형식 검사 결과). 값 자체는 저장하지 않고 열 수 있는지만 기억한다
+  const keyOkRef = useRef(false);
   // 중복 열기 방지: state 갱신은 비동기라 같은 틱의 두 번째 호출을 막지 못한다. ref로 동기 잠금
   const inFlight = useRef(false);
 
   useEffect(() => {
-    if (!linkKey) return;
-    try {
-      parseLinkKey(linkKey);
-    } catch {
-      setState({ type: 'link-error' });
-      return;
+    let keyOk = false;
+    if (linkKey) {
+      try {
+        parseLinkKey(linkKey);
+        keyOk = true;
+      } catch {
+        keyOk = false;
+      }
     }
+    keyOkRef.current = keyOk;
 
     // StrictMode 이중 실행 시 첫 번째 결과는 무시한다
     let cancelled = false;
@@ -85,6 +89,12 @@ export function useReceive(id: string, linkKey: string | null) {
       .then((meta) => {
         if (cancelled) return;
         metaRef.current = meta;
+        // 열쇠가 없거나 잘렸으면 열 수 없다. 종결 상태는 그대로 안내하고,
+        // 열람 가능한 상자는 열기 버튼 없이 원본 링크 안내만 보여준다 (열기 차감 방지)
+        if (!keyOk && meta.status === 'ready') {
+          setState({ type: 'link-error' });
+          return;
+        }
         setState(stateFromMeta(meta));
       })
       .catch((e) => {
@@ -100,7 +110,7 @@ export function useReceive(id: string, linkKey: string | null) {
 
   async function open(password?: string) {
     const meta = metaRef.current;
-    if (!meta || !linkKey) return;
+    if (!meta || !linkKey || !keyOkRef.current) return;
     if (inFlight.current) return; // 같은 틱 중복 호출 차단
     inFlight.current = true;
     setState({ type: 'opening' });

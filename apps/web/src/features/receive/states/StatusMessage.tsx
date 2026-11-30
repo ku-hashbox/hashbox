@@ -7,9 +7,10 @@ type MessageState = Exclude<ReceiveState['type'], 'ready' | 'password' | 'opened
 const MESSAGES: Record<MessageState, { tone: 'info' | 'warning' | 'danger'; text: string }> = {
   loading: { tone: 'info', text: '불러오는 중이에요.' },
   opening: { tone: 'info', text: '여는 중이에요.' },
+  // Q22: 열쇠가 없거나 잘린 링크. 열람 가능한 상자라도 열지 않고 원본 링크 안내만 한다
   'link-error': {
-    tone: 'danger',
-    text: '링크 끝부분이 잘린 것 같아요. 링크 전체를 복사했는지 확인하세요.',
+    tone: 'warning',
+    text: '이 페이지에는 열쇠가 없거나 잘렸어요. 처음 받은 링크 전체를 주소창에 붙여넣어 다시 접속하세요.',
   },
   'not-found': { tone: 'danger', text: '없는 링크예요.' },
   'decrypt-error': { tone: 'danger', text: '열쇠가 맞지 않아요. 링크가 정확한지 확인하세요.' },

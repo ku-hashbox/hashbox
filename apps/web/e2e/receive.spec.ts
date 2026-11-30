@@ -68,10 +68,78 @@ test.describe('받기 화면', () => {
     await expect(second.getByText(/이미 열람된 링크예요/)).toBeVisible();
   });
 
-  test('T3 링크 끝을 잘라 열면 "링크 오류"', async ({ page }) => {
-    const s = await makeShare({ kind: 'text', content: enc.encode('x') });
+  test('T3 링크 끝을 잘라 열면 원본 링크 안내 (열기 버튼 없음, 횟수 그대로)', async ({ page }) => {
+    const s = await makeShare({ kind: 'text', content: enc.encode('x'), views: 3 });
+    const openCount = countOpenRequests(page);
     await visit(page, s.path.slice(0, -1));
-    await expect(page.getByText(/링크 끝부분이 잘린 것 같아요/)).toBeVisible();
+    await expect(page.getByText(/열쇠가 없거나 잘렸어요/)).toBeVisible();
+    await expect(page.getByRole('button', OPEN)).toHaveCount(0);
+    expect(openCount()).toBe(0);
+    expect((await getMeta(s.id)).viewsLeft).toBe(3);
+  });
+
+  test('T17 열쇠 없이 열람 가능한 상자를 열어도 열기·차감은 없다', async ({ page }) => {
+    const s = await makeShare({ kind: 'text', content: enc.encode('x'), views: 3 });
+    const openCount = countOpenRequests(page);
+    await page.goto(`/s/${s.id}`); // # 없음
+    await expect(page.getByText(/열쇠가 없거나 잘렸어요/)).toBeVisible();
+    await expect(page.getByRole('button', OPEN)).toHaveCount(0);
+    expect(openCount()).toBe(0);
+    expect((await getMeta(s.id)).viewsLeft).toBe(3);
+  });
+
+  test('T18 열람이 끝난 상자를 잘린 링크로 열면 "이미 열람됨"', async ({ page }) => {
+    const s = await makeShare({ kind: 'text', content: enc.encode('x'), views: 1 });
+    await visit(page, s.path);
+    await page.getByRole('button', OPEN).click();
+    await expect(page.getByRole('button', { name: '보기', exact: true })).toBeVisible();
+
+    const second = await freshPage(page);
+    await second.goto(s.path.slice(0, -1));
+    await expect(second.getByText(/이미 열람된 링크예요/)).toBeVisible();
+  });
+
+  test('T2b 열람 후 같은 탭을 새로고침하면 "이미 열람됨" (링크 오류가 아님)', async ({ page }) => {
+    const s = await makeShare({ kind: 'text', content: enc.encode('한 번만 보기'), views: 1 });
+    await visit(page, s.path);
+    await page.getByRole('button', OPEN).click();
+    await expect(page.getByRole('button', { name: '보기', exact: true })).toBeVisible();
+
+    await page.reload(); // 새로고침 후에는 주소에 # 이 없다
+    await expect(page.getByText(/이미 열람된 링크예요/)).toBeVisible();
+    await expect(page.getByText(/열쇠가 없거나 잘렸어요/)).toHaveCount(0);
+    await expect(page.getByRole('button', OPEN)).toHaveCount(0);
+  });
+
+  test('T19 보안: 열쇠가 요청에 실리지 않고, 저장소·쿠키에 남지 않는다', async ({
+    page,
+    context,
+  }) => {
+    // 1회 상자: 열람 후 새로고침하면 "이미 열람됨"이 되어야 한다
+    const s = await makeShare({ kind: 'text', content: enc.encode('보안 점검 본문'), views: 1 });
+    const sent: string[] = [];
+    page.on('request', (req) => {
+      sent.push(req.url());
+      const body = req.postData();
+      if (body) sent.push(body);
+    });
+
+    await visit(page, s.path);
+    await page.getByRole('button', OPEN).click();
+    await expect(page.getByRole('button', { name: '보기', exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/이미 열람된 링크예요/)).toBeVisible();
+
+    const linkKey = s.path.split('#')[1];
+    expect(sent.some((text) => text.includes(linkKey))).toBe(false);
+    expect(page.url()).not.toContain('#');
+
+    const stored = await page.evaluate(() => ({
+      local: Object.keys(localStorage).length,
+      session: Object.keys(sessionStorage).length,
+    }));
+    expect(stored).toEqual({ local: 0, session: 0 });
+    expect(await context.cookies()).toEqual([]);
   });
 
   test('T4 열쇠 한 글자 변조 시 "열쇠가 맞지 않아요"', async ({ page }) => {
