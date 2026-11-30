@@ -57,6 +57,8 @@ before(async () => {
             WEB_ORIGIN: { type: 'text', value: WEB_ORIGIN },
             DB: { type: 'd1', id: 'hashbox-security-test' },
             BLOBS: { type: 'r2', name: 'hashbox-security-test' },
+		CREATE_LIMITER: { type: 'rate-limit', namespace: '9101', simple: { limit: 100000, period: 60 } },
+  OPEN_LIMITER: { type: 'rate-limit', namespace: '9102', simple: { limit: 100000, period: 60 } },
           },
         },
       },
