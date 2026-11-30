@@ -10,6 +10,7 @@ export type ReceiveState =
   | { type: 'opening' }
   | { type: 'opened'; result: DecryptResult }
   | { type: 'decrypt-error' } // 열쇠·비밀번호 불일치
+  | { type: 'error' } // 응답을 받지 못함 (열기 결과 불명, 자동 재시도 없음) · 조회 실패 (Q24 임시 문구)
   | { type: 'consumed' }
   | { type: 'expired' }
   | { type: 'revoked' }

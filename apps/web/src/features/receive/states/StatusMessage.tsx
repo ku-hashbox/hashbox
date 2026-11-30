@@ -20,6 +20,11 @@ const MESSAGES: Record<MessageState, { tone: 'info' | 'warning' | 'danger'; text
   expired: { tone: 'warning', text: '만료된 링크예요. 보낸 사람에게 다시 요청하세요.' },
   revoked: { tone: 'warning', text: '보낸 사람이 파기한 링크예요.' },
   locked: { tone: 'danger', text: '비밀번호를 5번 틀려 삭제됐어요.' },
+  // Q24 임시 문구: 확정 전까지 이 문구를 쓴다
+  error: {
+    tone: 'warning',
+    text: '결과를 확인하지 못했어요. 횟수가 줄었을 수 있어요. 새로고침하면 남은 횟수를 확인할 수 있어요. 안정적인 네트워크에서 열어주세요.',
+  },
 };
 
 export default function StatusMessage(props: { state: MessageState }) {
