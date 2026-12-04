@@ -1,12 +1,33 @@
 import { useState } from 'react';
 
-/** 복사 버튼: 성공 시 "복사됨" 표시 (FE2) */
+/**
+ * 복사 버튼: 성공 시 "복사됨", 실패 시 안내.
+ * 인앱 브라우저처럼 clipboard API가 없거나 막힌 환경에서 예외가 밖으로 새지 않게 한다 (#30에서 실기기 확인)
+ */
 export default function CopyButton(props: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+
   async function copy() {
-    await navigator.clipboard.writeText(props.text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(props.text);
+      setStatus('copied');
+    } catch {
+      setStatus('failed');
+    }
+    setTimeout(() => setStatus('idle'), 1500);
   }
-  return <button onClick={copy}>{copied ? '복사됨' : (props.label ?? '복사')}</button>;
+
+  if (status === 'copied') return <button type="button">복사됨</button>;
+  if (status === 'failed') {
+    return (
+      <button type="button" onClick={copy}>
+        복사하지 못했어요. 직접 선택해서 복사해 주세요
+      </button>
+    );
+  }
+  return (
+    <button type="button" onClick={copy}>
+      {props.label ?? '복사'}
+    </button>
+  );
 }

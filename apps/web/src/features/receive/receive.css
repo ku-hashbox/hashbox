@@ -1,0 +1,140 @@
+/*
+ * 받기 화면 전용 스타일 (FE2, #30 모바일 대응).
+ * 모든 규칙은 .receive 아래에만 둔다. 공통 global.css는 FE1 병합 후 충돌을 피하려고 건드리지 않는다.
+ */
+
+.receive {
+  /* 긴 값(.env 키·값, 파일 이름, 링크)이 화면을 넘지 않게 */
+  overflow-wrap: anywhere;
+  word-break: normal;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.receive h1 {
+  font-size: 1.4rem;
+  line-height: 1.35;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.receive p {
+  margin: 0.5rem 0;
+}
+
+/* 긴 텍스트·.env 값: 줄바꿈하고 가로 스크롤을 만들지 않는다 */
+.receive pre,
+.receive code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.receive pre {
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+/* 터치 영역: 버튼은 최소 44px 높이 (모바일 탭 기준, 실기기에서 조정) */
+.receive button {
+  min-height: 44px;
+  padding: 0 1rem;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+  font-size: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* 비밀번호 입력: 16px 미만이면 iOS Safari가 포커스 때 화면을 확대한다 */
+.receive input[type='password'] {
+  font-size: 16px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.receive label {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+/* 열기 전 정보 (종류, 횟수 등): 좁은 화면에서는 한 열로 */
+.receive dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.receive dt {
+  color: #555;
+}
+
+.receive dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* 키 목록: 키 · 값 · 복사 버튼이 좁은 화면에서 줄바꿈되도록 */
+.receive ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.receive li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+/* 안내·경고 박스 */
+.receive [role='alert'],
+.receive [role='status'] {
+  padding: 0.6rem 0.75rem;
+  margin: 0.5rem 0;
+  border-radius: 6px;
+}
+
+.receive [role='alert'] {
+  background: #fdecec;
+}
+
+.receive [role='status'] {
+  background: #f1f5fb;
+}
+
+/* 좁은 화면 기본: 여백을 조금 줄인다 (레이아웃 여백 16px는 global .layout이 준다) */
+@media (max-width: 420px) {
+  .receive h1 {
+    font-size: 1.25rem;
+  }
+
+  .receive dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .receive dt {
+    margin-top: 0.5rem;
+  }
+}
+
+/* 다크 모드에서도 읽히도록 배경을 고정하지 않는 구역 */
+@media (prefers-color-scheme: dark) {
+  .receive pre {
+    background: #1b1d22;
+    border-color: #444;
+    color: #e8e8e8;
+  }
+  .receive dt {
+    color: #aaa;
+  }
+  .receive li {
+    border-bottom-color: #333;
+  }
+}
