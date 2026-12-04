@@ -23,14 +23,15 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      // 루트 스크립트 dev:api (wrangler dev)
-      command: 'pnpm -C ../.. dev:api',
+      // wrangler dev. 테스트마다 상자를 새로 만들어서 IP당 요청 제한(기본 1분 10개)을 크게 푼다
+      command:
+        'pnpm -C ../api exec wrangler dev --var RATE_LIMIT_CREATE:100000 --var RATE_LIMIT_OPEN:100000',
       url: `${API}/api/health`,
       reuseExistingServer: true,
       timeout: 120_000,
     },
     {
-      command: 'pnpm dev:web',
+      command: 'pnpm dev',
       url: WEB,
       reuseExistingServer: true,
       timeout: 120_000,
