@@ -16,7 +16,7 @@ const jsonLimit = bodyLimit({
 });
 
 // 상자 등록 → 201 { id, manageToken, uploadToken, expiresAt }
-shares.post('/', rateLimit('CREATE_LIMITER', 'create'), jsonLimit, async (c) => {
+shares.post('/', rateLimit('create'), jsonLimit, async (c) => {
   let body: unknown;
   try {
     body = await c.req.json<unknown>();
@@ -74,7 +74,7 @@ const OPEN_ERRORS = {
 } as const;
 
 // 열기: 차감 후 암호문 → 200 octet-stream, X-Views-Left 헤더
-shares.post('/:id/open', rateLimit('OPEN_LIMITER', 'open'), jsonLimit, async (c) => {
+shares.post('/:id/open', rateLimit('open'), jsonLimit, async (c) => {
   let body: unknown;
   try {
     const raw = await c.req.text();
