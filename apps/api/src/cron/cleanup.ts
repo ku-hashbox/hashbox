@@ -7,6 +7,7 @@ import {
 } from '../db/queries';
 import type { Env } from '../env';
 import { deleteBlobs } from '../storage/blobs';
+import { RATE_RETENTION_MS } from '../lib/rate-limit';
 
 const BATCH_SIZE = 100;
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -16,6 +17,7 @@ const DAY_MS = 24 * 60 * 60 * 1_000;
  * 1. 만료된 ready·pending → expired, R2 삭제
  * 2. 업로드 없이 1시간 지난 pending → expired
  * 3. 종결된 상자의 R2 삭제 재시도, 만료 시각부터 7일 지난 행 정리
+ * 4. 1시간 지난 요청 제한 카운터 삭제
  */
 export async function runCleanup(env: Env, now = Date.now()): Promise<void> {
   await env.DB.prepare(EXPIRE_BATCH)
@@ -31,5 +33,8 @@ export async function runCleanup(env: Env, now = Date.now()): Promise<void> {
   }
   await env.DB.prepare(DELETE_OLD_ROWS)
     .bind(now - TOMBSTONE_DAYS * DAY_MS)
+    .run();
+  await env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?1')
+    .bind(now - RATE_RETENTION_MS)
     .run();
 }
