@@ -20,6 +20,27 @@ migrations_dir = "migrations"
 binding = "BLOBS"
 bucket_name = "hashbox-blobs"
 
+# IP당 요청 제한 (#이슈번호). period는 10 또는 60만 가능
+[[ratelimits]]
+name = "CREATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+[[ratelimits]]
+name = "OPEN_LIMITER"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
+
+# --- [env.preview] 아래쪽에 ---
+[[env.preview.ratelimits]]
+name = "CREATE_LIMITER"
+namespace_id = "2001"
+simple = { limit = 10, period = 60 }
+
+[[env.preview.ratelimits]]
+name = "OPEN_LIMITER"
+namespace_id = "2002"
+simple = { limit = 30, period = 60 }
+
 [env.preview]
 name = "hashbox-api-preview"
 
