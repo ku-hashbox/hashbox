@@ -14,7 +14,8 @@ export default function ReceivePage() {
   const { id = '' } = useParams();
   const { state, open } = useReceive(id, initialFragment);
 
-  return <div className="receive">{renderState()}</div>;
+  // 보내기·관리 화면과 같은 카드 테두리 (global.css의 .card)
+  return <section className="card receive">{renderState()}</section>;
 
   function renderState() {
     switch (state.type) {
